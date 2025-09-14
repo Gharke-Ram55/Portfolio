@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Gharke Ramprasad | Computer Science Student</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+            background-color: #14161b;
+            color: #fff;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .top-nav {
+            width: 100%;
+            background: #20232b;
+            box-shadow: 0 2px 12px #0002;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            margin: 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .top-nav .nav {
+            display: flex;
+            flex-direction: row;
+            gap: 32px;
+            padding: 0;
+            margin: 0;
+        }
+        .top-nav .nav a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 18px 0;
+            font-weight: bold;
+            font-size: 1.08em;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s, border-bottom 0.2s;
+            font-family: 'Montserrat', 'Roboto', Arial, sans-serif;
+            letter-spacing: 0.04em;
+        }
+        .top-nav .nav a:hover, .top-nav .nav a.active {
+            color: #10b981;
+            border-bottom: 3px solid #10b981;
+            background: none;
+        }
+        .main-layout {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+        .sidebar {
+            background-color: #20232b;
+            border-radius: 0 18px 18px 0;
+            padding: 36px 28px;
+            width: 320px;
+            box-shadow: 2px 0 20px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: sticky;
+            top: 90px; /* Space below navbar */
+            height: calc(100vh - 90px - 40px); /* Space for navbar and footer */
+            min-height: 0;
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+        .profile-pic {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            background: #222;
+            box-shadow: 0 0 0 5px #18181b, 0 0 15px #10b98166;
+            border: 3px solid #10b981;
+        }
+        .name {
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 8px;
+            font-family: 'Montserrat', 'Roboto', Arial, sans-serif;
+            letter-spacing: 0.04em;
+        }
+        .role {
+            background: #10b981;
+            color: #fff;
+            padding: 6px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            font-family: 'Montserrat', 'Roboto', Arial, sans-serif;
+        }
+        .info-label {
+            color: #cbd5e1;
+            font-size: 1em;
+            margin-bottom: 2px;
+        }
+        .contact-box {
+            background: #18181b;
+            padding: 8px 18px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 2px 10px #0002;
+            font-size: 1em;
+            transition: box-shadow 0.2s;
+        }
+        .contact-box a {
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.2s;
+        }
+        .contact-box a[href^="mailto:"] {
+            color: #e63946;
+        }
+        .contact-box a[href^="tel:"] {
+            color: #457b9d;
+        }
+        .contact-box a[href*="github.com"] {
+            color: #fbbf24;
+        }
+        .contact-box a[href*="linkedin.com"] {
+            color: #0a66c2;
+        }
+        .contact-box:hover {
+            box-shadow: 0 2px 18px #10b98133;
+        }
+        .main-section {
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 32px 0 32px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+        section {
+            background: #20232b;
+            border-radius: 18px;
+            padding: 36px 38px;
+            box-shadow: 0 2px 16px #0003;
+            margin-bottom: 24px;
+            display: none;
+        }
+        section.active {
+            display: block;
+        }
+        h1, h2, h3 {
+            color: #10b981;
+            margin: 0 0 16px 0;
+            font-weight: bold;
+            font-family: 'Montserrat', 'Roboto', Arial, sans-serif;
+            letter-spacing: 0.04em;
+        }
+        .about-text {
+            font-size: 1.15em;
+            color: #cbd5e1;
+            line-height: 1.8;
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            letter-spacing: 0.03em;
+        }
+        .about-text .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .skills-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 18px;
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+        .skill-card {
+            background: #18181b;
+            border-radius: 12px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 2px 8px #10b98122;
+            min-height: 120px;
+        }
+        .skill-image {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            background: #222;
+        }
+        .skill-name {
+            color: #10b981;
+            font-weight: bold;
+            font-family: 'Montserrat', 'Roboto', Arial, sans-serif;
+            font-size: 1em;
+            text-align: center;
+        }
+        .education {
+            margin-bottom: 22px;
+        }
+        .education-entry {
+            margin-bottom: 18px;
+        }
+        .education-entry .degree {
+            font-weight: bold;
+            color: #10b981;
+            font-size: 1.08em;
+        }
+        .education-entry .details {
+            color: #cbd5e1;
+            font-size: 1em;
+            margin-top: 4px;
+        }
+        .certificates-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-top: 14px;
+        }
+        .certificate-card {
+            background: #18181b;
+            color: #fff;
+            border-radius: 15px;
+            padding: 18px 16px;
+            box-shadow: 0 2px 10px #10b98122;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+        .certificate-image {
+            width: 140px;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #222;
+            box-shadow: 0 2px 10px #10b98122;
+        }
+        .certificate-info {
+            flex: 1;
+        }
+        .certificate-title {
+            font-weight: bold;
+            color: #fbbf24;
+            font-size: 1.08em;
+            margin-bottom: 6px;
+        }
+        .certificate-org {
+            color: #10b981;
+            font-size: 0.98em;
+            margin-bottom: 2px;
+        }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-top: 14px;
+        }
+        .project-card {
+            background: #14161b;
+            color: #fff;
+            border-radius: 15px;
+            padding: 22px 16px 16px 16px;
+            box-shadow: 0 2px 10px #10b98122;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 320px;
+        }
+        .project-image {
+            width: 100%;
+            max-width: 220px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            background: #222;
+            box-shadow: 0 2px 10px #10b98122;
+        }
+        .project-card h3 {
+            margin-bottom: 9px;
+            font-size: 1.17em;
+            text-align: center;
+        }
+        .project-card div {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+        .project-card a {
+            color: #10b981;
+            font-weight: bold;
+            text-decoration: none;
+            margin-top: auto;
+        }
+        .resume-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+        .resume-image {
+            width: 350px;
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #10b98122;
+            margin-bottom: 12px;
+            border: 2px solid #10b981;
+        }
+        .resume-actions {
+            display: flex;
+            gap: 18px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .resume-actions a {
+            color: #10b981;
+            font-weight: bold;
+            text-decoration: underline;
+            font-size: 1.08em;
+            background: #18181b;
+            padding: 8px 16px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px #10b98122;
+            cursor: pointer;
+        }
+        .resume-actions a[disabled] {
+            color: #888;
+            pointer-events: none;
+            text-decoration: none;
+            background: #222;
+        }
+        .resume-actions .request-text {
+            color: #fbbf24;
+            font-size: 0.98em;
+            margin-top: 8px;
+            text-align: center;
+        }
+        .contact-section {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+        .contact-link {
+            color: #10b981;
+            font-weight: bold;
+            text-decoration: underline;
+            font-size: 1.08em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .contact-link.mail { color: #e63946; }
+        .contact-link.linkedin { color: #0a66c2; }
+        .contact-link.github { color: #fbbf24; }
+        footer {
+            width: 100%;
+            background: #20232b;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 18px 0 12px 0;
+            font-size: 1em;
+            font-family: 'Montserrat', 'Roboto', Arial, sans-serif;
+            letter-spacing: 0.03em;
+            margin-top: 0;
+        }
+        @media(max-width:1200px){
+            .main-section { max-width: 780px; }
+            .projects-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media(max-width:900px){
+            .main-layout { flex-direction: column; }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-radius: 0 0 18px 18px;
+                position: static;
+                min-height: 0;
+                margin-top: 16px;
+                margin-bottom: 16px;
+            }
+            .main-section {
+                max-width: 100%;
+                padding: 18px 0 18px 0;
+            }
+            .projects-grid { grid-template-columns: 1fr; }
+        }
+        @media(max-width:600px){
+            .main-section, section { padding: 12px; }
+            .project-image { max-width: 100%; height: 100px; }
+            .certificate-image { width: 100px; height: 100px; }
+            .skill-image { width: 36px; height: 36px; }
+            .resume-image { width: 100%; }
+        }
+    </style>
+    <script>
+        // SPA navigation logic
+        document.addEventListener('DOMContentLoaded', function () {
+            function showSection(id) {
+                document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+                document.getElementById(id).classList.add('active');
+                document.querySelectorAll('.top-nav .nav a').forEach(a => a.classList.remove('active'));
+                document.querySelector('.top-nav .nav a[href="#' + id + '"]').classList.add('active');
+            }
+            showSection('about');
+            document.querySelectorAll('.top-nav .nav a').forEach(a => {
+                a.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const id = this.getAttribute('href').substring(1);
+                    showSection(id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            // Resume download permission
+            const resumeDownload = document.getElementById('resume-download');
+            if (resumeDownload) {
+                resumeDownload.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('To download my resume, please request permission by emailing me at gharkeram55@gmail.com.');
+                    window.location.href = "mailto:gharkeram55@gmail.com?subject=Request%20for%20Resume%20Download";
+                });
+            }
+        });
+    </script>
+</head>
+<body>
+    <nav class="top-nav">
+        <div class="nav">
+            <a href="#about" class="active">About Me</a>
+            <a href="#education">Education</a>
+            <a href="#skills">Skills</a>
+            <a href="#certificates">Certificates</a>
+            <a href="#projects">Projects</a>
+            <a href="#resume">Resume</a>
+            <a href="#contact">Contact Me</a>
+        </div>
+    </nav>
+    <div class="main-layout">
+        <aside class="sidebar">
+            <img src="image.png" alt="Profile" class="profile-pic">
+            <div class="name">Gharke Ramprasad</div>
+            <div class="role">Computer Science Student</div>
+            <div class="contact-box"><span class="info-label">Email:</span> <a href="mailto:gharkeram55@gmail.com">gharkeram55@gmail.com</a></div>
+            <div class="contact-box"><span class="info-label">Phone:</span> <a href="tel:+919392445176">+91 9392445176</a></div>
+            <div class="contact-box"><a href="https://github.com/Gharke-Ram55" target="_blank">GitHub</a></div>
+            <div class="contact-box"><a href="https://linkedin.com/in/gharke-ramprasad" target="_blank">LinkedIn</a></div>
+        </aside>
+        <main class="main-section">
+            <section id="about" class="active">
+                <h1>About Me</h1>
+                <div class="about-text">
+                    I am a Computer Science student and Python enthusiast passionate about solving real-world problems using technology.<br>
+                    I specialize in Data Structures & Algorithms and Data Analysis.<br>
+                    My goal is to build scalable applications and contribute to open-source projects.
+                </div>
+            </section>
+            <section id="education">
+                <h2>Education</h2>
+                <div class="education">
+                    <div class="education-entry">
+                        <div class="degree">B.Tech in Computer Science</div>
+                        <div class="details">ST. Martin's Engineering College<br>CGPA: 8.71</div>
+                    </div>
+                    <div class="education-entry">
+                        <div class="degree">Intermediate (MPC)</div>
+                        <div class="details">Vashista Junior College<br>Percentage: 98%</div>
+                    </div>
+                    <div class="education-entry">
+                        <div class="degree">SSC</div>
+                        <div class="details">Chaitanya High School<br>GPA: 9.8</div>
+                    </div>
+                </div>
+            </section>
+            <section id="skills">
+                <h2>Skills</h2>
+                <div class="skills-list">
+                    <div class="skill-card">
+                        <img src="python.png" alt="Python" class="skill-image">
+                        <span class="skill-name">Python</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="java.png" alt="Java" class="skill-image">
+                        <span class="skill-name">Java</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="c.png" alt="C" class="skill-image">
+                        <span class="skill-name">C</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="sql.png" alt="SQL" class="skill-image">
+                        <span class="skill-name">SQL</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="html.png" alt="HTML" class="skill-image">
+                        <span class="skill-name">HTML</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="css.png" alt="CSS" class="skill-image">
+                        <span class="skill-name">CSS</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="numpy.png" alt="Numpy" class="skill-image">
+                        <span class="skill-name">Numpy</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="pandas.png" alt="Pandas" class="skill-image">
+                        <span class="skill-name">Pandas</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="matplotlib.png" alt="Matplotlib" class="skill-image">
+                        <span class="skill-name">Matplotlib</span>
+                    </div>
+                    <div class="skill-card">
+                        <img src="seaborn.png" alt="Seaborn" class="skill-image">
+                        <span class="skill-name">Seaborn</span>
+                    </div>
+                </div>
+            </section>
+            <section id="certificates">
+                <h2>Certificates</h2>
+                <div class="certificates-grid">
+                    <div class="certificate-card">
+                        <img src="certificate1.jpg" alt="Data Analytics by IBM" class="certificate-image">
+                        <div class="certificate-info">
+                            <div class="certificate-title">Data Analytics</div>
+                            <div class="certificate-org">IBM Cognitive Classes</div>
+                        </div>
+                    </div>
+                    <div class="certificate-card">
+                        <img src="certificate2.jpg" alt="Python by YBI Foundation" class="certificate-image">
+                        <div class="certificate-info">
+                            <div class="certificate-title">Python</div>
+                            <div class="certificate-org">YBI Foundation</div>
+                        </div>
+                    </div>
+                    <div class="certificate-card">
+                        <img src="certificate3.jpg" alt="Artificial Intelligence by Great Learning" class="certificate-image">
+                        <div class="certificate-info">
+                            <div class="certificate-title">Artificial Intelligence</div>
+                            <div class="certificate-org">Great Learning</div>
+                        </div>
+                    </div>
+                    <div class="certificate-card">
+                        <img src="certificate4.jpg" alt="Java by Lets Upgrade" class="certificate-image">
+                        <div class="certificate-info">
+                            <div class="certificate-title">Java</div>
+                            <div class="certificate-org">Lets Upgrade</div>
+                        </div>
+                    </div>
+                    <div class="certificate-card">
+                        <img src="certificate5.jpg" alt="MySQL by Lets Upgrade" class="certificate-image">
+                        <div class="certificate-info">
+                            <div class="certificate-title">MySQL</div>
+                            <div class="certificate-org">Lets Upgrade</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section id="projects">
+                <h2>Projects</h2>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <img src="project1.jpg" alt="Satellite Imaging Crop Forecasting" class="project-image">
+                        <h3>Satellite Imaging Crop Forecasting</h3>
+                        <div>AI-powered system predicting crop yields using CNNs & transformers.</div>
+                        <a href="https://github.com/Gharke-Ram55/project1" target="_blank">View on GitHub</a>
+                    </div>
+                    <div class="project-card">
+                        <img src="project2.jpg" alt="Restaurant Data Analysis" class="project-image">
+                        <h3>Restaurant Data Analysis</h3>
+                        <div>Analyzed restaurant trends using Python to extract customer insights via visualizations.</div>
+                        <a href="https://github.com/Gharke-Ram55/project2" target="_blank">View on GitHub</a>
+                    </div>
+                    <div class="project-card">
+                        <img src="project3.jpg" alt="Attendance System (Django)" class="project-image">
+                        <h3>Attendance System (Django)</h3>
+                        <div>Django-based system to manage and track student attendance.</div>
+                        <a href="https://github.com/Gharke-Ram55/project3" target="_blank">View on GitHub</a>
+                    </div>
+                </div>
+            </section>
+            <section id="resume">
+                <h2>Resume</h2>
+                <div class="resume-section">
+                    <img src="resume.jpg" alt="Resume" class="resume-image">
+                    <div class="resume-actions">
+                        <a href="#" id="resume-download">Request Resume Download</a>
+                        <span class="request-text">To download my resume, please request permission by emailing me.</span>
+                    </div>
+                </div>
+            </section>
+            <section id="contact">
+                <h2>Contact Me</h2>
+                <div class="contact-section">
+                    <a href="mailto:gharkeram55@gmail.com" class="contact-link mail" target="_blank">
+                        <img src="mail.png" alt="Mail" width="24" height="24"> gharkeram55@gmail.com
+                    </a>
+                    <a href="https://linkedin.com/in/gharke-ramprasad" class="contact-link linkedin" target="_blank">
+                        <img src="linkedin.png" alt="LinkedIn" width="24" height="24"> linkedin.com/in/gharke-ramprasad
+                    </a>
+                    <a href="https://github.com/Gharke-Ram55" class="contact-link github" target="_blank">
+                        <img src="github.png" alt="GitHub" width="24" height="24"> github.com/Gharke-Ram55
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <footer>
+        &copy; 2025 Gharke Ramprasad. All rights reserved.
+    </footer>
+</body>
+</html>
