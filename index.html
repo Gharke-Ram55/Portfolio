@@ -55,6 +55,7 @@
             display: flex;
             flex: 1;
             min-height: 0;
+            align-items: flex-start;
         }
         .sidebar {
             background-color: #20232b;
@@ -66,11 +67,12 @@
             flex-direction: column;
             align-items: center;
             position: sticky;
-            top: 90px; /* Space below navbar */
-            height: calc(100vh - 90px - 40px); /* Space for navbar and footer */
+            top: 90px;
+            height: fit-content;
             min-height: 0;
             margin-top: 24px;
             margin-bottom: 24px;
+            z-index: 20;
         }
         .profile-pic {
             width: 130px;
@@ -150,10 +152,8 @@
             padding: 36px 38px;
             box-shadow: 0 2px 16px #0003;
             margin-bottom: 24px;
-            display: none;
-        }
-        section.active {
             display: block;
+            width: 100%;
         }
         h1, h2, h3 {
             color: #10b981;
@@ -224,10 +224,11 @@
             margin-top: 4px;
         }
         .certificates-grid {
-            display: grid;
-            grid-template-columns: 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 20px;
             margin-top: 14px;
+            width: 100%;
         }
         .certificate-card {
             background: #18181b;
@@ -236,8 +237,11 @@
             padding: 18px 16px;
             box-shadow: 0 2px 10px #10b98122;
             display: flex;
+            flex-direction: row;
             align-items: center;
             gap: 18px;
+            width: 100%;
+            cursor: pointer;
         }
         .certificate-image {
             width: 140px;
@@ -262,10 +266,11 @@
             margin-bottom: 2px;
         }
         .projects-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 20px;
             margin-top: 14px;
+            width: 100%;
         }
         .project-card {
             background: #14161b;
@@ -277,7 +282,9 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            min-height: 320px;
+            min-height: 220px;
+            width: 100%;
+            cursor: pointer;
         }
         .project-image {
             width: 100%;
@@ -309,6 +316,7 @@
             flex-direction: column;
             align-items: center;
             gap: 18px;
+            width: 100%;
         }
         .resume-image {
             width: 350px;
@@ -355,6 +363,7 @@
             align-items: center;
             justify-content: center;
             min-height: 200px;
+            width: 100%;
         }
         .contact-link {
             color: #10b981;
@@ -368,6 +377,42 @@
         .contact-link.mail { color: #e63946; }
         .contact-link.linkedin { color: #0a66c2; }
         .contact-link.github { color: #fbbf24; }
+        .modal-bg {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(20,22,27,0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-bg.active {
+            display: flex;
+        }
+        .modal-img {
+            max-width: 90vw;
+            max-height: 90vh;
+            border-radius: 18px;
+            box-shadow: 0 4px 32px #10b98199;
+            border: 4px solid #10b981;
+            background: #222;
+        }
+        .modal-close {
+            position: absolute;
+            top: 32px;
+            right: 32px;
+            font-size: 2em;
+            color: #fff;
+            background: #10b981;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            line-height: 40px;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 0 2px 10px #10b98144;
+        }
         footer {
             width: 100%;
             background: #20232b;
@@ -381,7 +426,6 @@
         }
         @media(max-width:1200px){
             .main-section { max-width: 780px; }
-            .projects-grid { grid-template-columns: 1fr 1fr; }
         }
         @media(max-width:900px){
             .main-layout { flex-direction: column; }
@@ -398,33 +442,58 @@
                 max-width: 100%;
                 padding: 18px 0 18px 0;
             }
-            .projects-grid { grid-template-columns: 1fr; }
         }
         @media(max-width:600px){
             .main-section, section { padding: 12px; }
-            .project-image { max-width: 100%; height: 100px; }
             .certificate-image { width: 100px; height: 100px; }
             .skill-image { width: 36px; height: 36px; }
             .resume-image { width: 100%; }
+            .modal-close { top: 12px; right: 12px; }
         }
     </style>
     <script>
-        // SPA navigation logic
+        // Modal logic for certificates and projects
         document.addEventListener('DOMContentLoaded', function () {
-            function showSection(id) {
-                document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
-                document.getElementById(id).classList.add('active');
-                document.querySelectorAll('.top-nav .nav a').forEach(a => a.classList.remove('active'));
-                document.querySelector('.top-nav .nav a[href="#' + id + '"]').classList.add('active');
-            }
-            showSection('about');
-            document.querySelectorAll('.top-nav .nav a').forEach(a => {
-                a.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    const id = this.getAttribute('href').substring(1);
-                    showSection(id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Certificates
+            document.querySelectorAll('.certificate-card .certificate-image').forEach(img => {
+                img.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    showModal(this.src, this.alt);
                 });
+            });
+            document.querySelectorAll('.certificate-card').forEach(card => {
+                card.addEventListener('click', function (e) {
+                    const img = this.querySelector('.certificate-image');
+                    showModal(img.src, img.alt);
+                });
+            });
+            // Projects
+            document.querySelectorAll('.project-card .project-image').forEach(img => {
+                img.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    showModal(this.src, this.alt);
+                });
+            });
+            document.querySelectorAll('.project-card').forEach(card => {
+                card.addEventListener('click', function (e) {
+                    const img = this.querySelector('.project-image');
+                    showModal(img.src, img.alt);
+                });
+            });
+            function showModal(src, alt) {
+                const modalBg = document.getElementById('modal-bg');
+                const modalImg = document.getElementById('modal-img');
+                modalImg.src = src;
+                modalImg.alt = alt;
+                modalBg.classList.add('active');
+            }
+            document.getElementById('modal-close').addEventListener('click', function () {
+                document.getElementById('modal-bg').classList.remove('active');
+            });
+            document.getElementById('modal-bg').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
             });
 
             // Resume download permission
@@ -437,12 +506,26 @@
                 });
             }
         });
+
+        // Smooth scroll to section on navbar click
+        document.querySelectorAll('.top-nav .nav a').forEach(a => {
+            a.addEventListener('click', function(e) {
+                const id = this.getAttribute('href').substring(1);
+                const section = document.getElementById(id);
+                if (section) {
+                    e.preventDefault();
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.top-nav .nav a').forEach(a => a.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
     </script>
 </head>
 <body>
     <nav class="top-nav">
         <div class="nav">
-            <a href="#about" class="active">About Me</a>
+            <a href="#about">About Me</a>
             <a href="#education">Education</a>
             <a href="#skills">Skills</a>
             <a href="#certificates">Certificates</a>
@@ -462,7 +545,7 @@
             <div class="contact-box"><a href="https://linkedin.com/in/gharke-ramprasad" target="_blank">LinkedIn</a></div>
         </aside>
         <main class="main-section">
-            <section id="about" class="active">
+            <section id="about">
                 <h1>About Me</h1>
                 <div class="about-text">
                     I am a Computer Science student and Python enthusiast passionate about solving real-world problems using technology.<br>
@@ -621,8 +704,83 @@
             </section>
         </main>
     </div>
+    <!-- Modal for certificate and project images -->
+    <div class="modal-bg" id="modal-bg">
+        <span class="modal-close" id="modal-close">&times;</span>
+        <img src="" alt="Certificate or Project" class="modal-img" id="modal-img">
+    </div>
     <footer>
         &copy; 2025 Gharke Ramprasad. All rights reserved.
     </footer>
+    <script>
+        // Modal logic for certificates and projects
+        document.addEventListener('DOMContentLoaded', function () {
+            // Certificates
+            document.querySelectorAll('.certificate-card .certificate-image').forEach(img => {
+                img.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    showModal(this.src, this.alt);
+                });
+            });
+            document.querySelectorAll('.certificate-card').forEach(card => {
+                card.addEventListener('click', function (e) {
+                    const img = this.querySelector('.certificate-image');
+                    showModal(img.src, img.alt);
+                });
+            });
+            // Projects
+            document.querySelectorAll('.project-card .project-image').forEach(img => {
+                img.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    showModal(this.src, this.alt);
+                });
+            });
+            document.querySelectorAll('.project-card').forEach(card => {
+                card.addEventListener('click', function (e) {
+                    const img = this.querySelector('.project-image');
+                    showModal(img.src, img.alt);
+                });
+            });
+            function showModal(src, alt) {
+                const modalBg = document.getElementById('modal-bg');
+                const modalImg = document.getElementById('modal-img');
+                modalImg.src = src;
+                modalImg.alt = alt;
+                modalBg.classList.add('active');
+            }
+            document.getElementById('modal-close').addEventListener('click', function () {
+                document.getElementById('modal-bg').classList.remove('active');
+            });
+            document.getElementById('modal-bg').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+
+            // Resume download permission
+            const resumeDownload = document.getElementById('resume-download');
+            if (resumeDownload) {
+                resumeDownload.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('To download my resume, please request permission by emailing me at gharkeram55@gmail.com.');
+                    window.location.href = "mailto:gharkeram55@gmail.com?subject=Request%20for%20Resume%20Download";
+                });
+            }
+        });
+
+        // Smooth scroll to section on navbar click
+        document.querySelectorAll('.top-nav .nav a').forEach(a => {
+            a.addEventListener('click', function(e) {
+                const id = this.getAttribute('href').substring(1);
+                const section = document.getElementById(id);
+                if (section) {
+                    e.preventDefault();
+                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.querySelectorAll('.top-nav .nav a').forEach(a => a.classList.remove('active'));
+                    this.classList.add('active');
+                }
+            });
+        });
+    </script>
 </body>
 </html>
